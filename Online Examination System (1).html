@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online Examination System</title>
+<style>
+:root{--bg:#f3f6fc;--sf:#fff;--tx:#14213d;--mu:#5b6b85;--bd:#d6e0f0;--pr:#1d4ed8;--on:#fff;--ok:#15803d;--er:#b91c1c;--wn:#b45309;--okb:#dcfce7;--wnb:#fef3c7;--erb:#fee2e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--sf:#16213a;--tx:#e8eefb;--mu:#9db0d0;--bd:#2a3a5c;--pr:#60a5fa;--on:#0b1220;--ok:#4ade80;--er:#f87171;--wn:#fbbf24;--okb:#12351f;--wnb:#3b2d0a;--erb:#3d1618}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+h1,h2,h3,h4{margin:.2em 0 .4em;line-height:1.25}
+.mu{color:var(--mu)}.small{font-size:.85rem}
+.lay{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside#sb{background:var(--pr);color:var(--on);padding:18px 12px;position:sticky;top:0;height:100vh}
+aside#sb h2{font-size:1.1rem;padding:0 10px 14px}
+aside#sb a{display:block;color:var(--on);text-decoration:none;padding:10px 12px;border-radius:8px;margin-bottom:4px;opacity:.9}
+aside#sb a.on,aside#sb a:hover{background:rgba(255,255,255,.2);opacity:1}
+main{padding:22px;max-width:1100px;width:100%}
+.mb{display:none}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.grid .card{margin:0}
+.stat{font-size:2rem;font-weight:700;color:var(--pr)}
+.btn{background:var(--pr);color:var(--on);border:1px solid var(--pr);border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}
+.btn.ghost{background:transparent;color:var(--pr)}.btn.bad{background:var(--er);border-color:var(--er);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:10px}
+input:not([type=radio]):not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;font-weight:400}
+label.ck{font-weight:400}label.ck input{display:inline;width:auto;margin-right:6px}
+.b{display:inline-block;padding:1px 10px;border-radius:99px;font-size:.8rem;font-weight:600;background:var(--wnb);color:var(--wn)}
+.b.available,.b.pass{background:var(--okb);color:var(--ok)}.b.completed{background:var(--bd);color:var(--tx)}.b.fail,.b.closed{background:var(--erb);color:var(--er)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar>*{flex:1 1 180px;margin:0}
+.empty{padding:26px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:10px}
+.auth{max-width:430px;margin:6vh auto;padding:0 14px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs .btn{flex:1;margin:0}
+.dev{font-size:.82rem;color:var(--mu);background:var(--bg);border-radius:8px;padding:8px 10px}
+.ov{position:fixed;inset:0;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:14px;z-index:20}
+.md{background:var(--sf);border-radius:12px;padding:20px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;z-index:30}
+#toast.show{opacity:1}#toast.bad{background:var(--er)}
+.exh{display:flex;justify-content:space-between;align-items:center;background:var(--pr);color:var(--on);padding:12px 20px}
+.tm{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}.tm.low{color:#fde68a}
+.exb{display:grid;grid-template-columns:1fr 280px;gap:14px;padding:18px;max-width:1000px;margin:auto}
+.op{display:block;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-weight:400;cursor:pointer}.op.sel{border-color:var(--pr);background:var(--bg)}
+.pal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.pb{padding:8px 0;border:1px solid var(--bd);border-radius:6px;background:var(--sf);color:var(--tx);cursor:pointer;font:inherit}
+.pb.ans{background:var(--okb);border-color:var(--ok)}.pb.rv{background:var(--wnb);border-color:var(--wn)}.pb.cur{outline:2px solid var(--pr)}
+.ld{display:grid;place-items:center;height:100vh;color:var(--mu)}
+@media(max-width:800px){.lay{display:block}.mb{display:block;background:var(--pr);color:var(--on);border:0;border-radius:8px;padding:6px 12px;font-size:1.2rem;margin-bottom:10px}
+aside#sb{position:fixed;left:0;top:0;width:230px;transform:translateX(-100%);transition:transform .2s;z-index:10}aside#sb.open{transform:none}
+.exb{grid-template-columns:1fr}main{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app"><div class="ld">Loading…</div></div><div id="toast" role="status" aria-live="polite"></div>
+<script>
+const K='oes_proto_v1',D=864e5,app=document.getElementById('app');
+let db,S={u:null,v:'login',p:null,tab:'l',f:{},modal:null,ex:null};
+const A={},F={};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=async(p,s)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fd=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+const lti=t=>new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const pwok=p=>p.length>=8&&/[A-Za-z]/.test(p)&&/\d/.test(p);
+const tot=e=>e.qs.length*e.mpq,right=(e,a)=>e.qs.reduce((n,q,i)=>n+(a[i]===q.a?1:0),0);
+const usr=id=>db.users.find(u=>u.id===id)||{name:'Deleted student',email:'',sid:''};
+const mySub=e=>db.subs.find(s=>s.uid===S.u.id&&s.eid===e.id);
+const stat=e=>{if(mySub(e))return'completed';const n=Date.now();return n<e.start?'upcoming':n>e.end?'closed':'available'};
+function toast(m,bad){const t=document.getElementById('toast');t.textContent=m;t.className='show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3200)}
+function go(v,p){S.v=v;S.p=p??null;S.f={};S.detail=false;S.modal=null;S.qi=null;render();window.scrollTo(0,0)}
+const ask=(msg,fn,label)=>{S.modal={msg,fn,label};render()};
+const info=(h,label,fn)=>{S.modal={h,fn,label};render()};
+
+async function seed(){
+ const mk=async(name,email,sid,dept,role,p)=>{const salt=uid();return{id:uid(),name,email,sid,dept,role,salt,hash:await H(p,salt)}};
+ const q=(q,o,a)=>({q,o,a}),now=Date.now();
+ const users=[await mk('Admin User','admin@exam.dev','ADMIN','Administration','admin','Admin@123'),
+  await mk('Asha Rao','asha@exam.dev','CS101','Computer Science','student','Student@123'),
+  await mk('Ravi Kumar','ravi@exam.dev','CS102','Computer Science','student','Student@123'),
+  await mk('Meera Nair','meera@exam.dev','IT201','Information Technology','student','Student@123')];
+ const exams=[
+  {id:'e1',title:'OOAD Fundamentals',subject:'Object Oriented Analysis and Design',instr:'Answer all questions. Each has one correct option. You can change answers before submitting. The exam submits automatically when the timer ends.',dur:10,pass:6,mpq:2,start:now-D,end:now+365*D,showRes:true,qs:[
+   q('Which principle hides the internal details of an object?',['Inheritance','Encapsulation','Polymorphism','Recursion'],1),
+   q('Which UML diagram shows interactions between objects over time?',['Class diagram','Sequence diagram','Component diagram','Deployment diagram'],1),
+   q('Which relationship represents "is-a"?',['Association','Aggregation','Inheritance','Dependency'],2),
+   q('A use case diagram mainly shows:',['Database tables','Actors and system functions','Source code layout','Network layout'],1),
+   q('Which pattern ensures only one instance of a class?',['Factory','Observer','Singleton','Adapter'],2)]},
+  {id:'e2',title:'Database Basics',subject:'Database Management Systems',instr:'Choose the best answer for each question. Use Mark for review to come back to a question later.',dur:8,pass:6,mpq:2,start:now-D,end:now+365*D,showRes:true,qs:[
+   q('Which SQL command retrieves data?',['GET','SELECT','FETCH','OPEN'],1),
+   q('What uniquely identifies a row in a table?',['Foreign key','Index','Primary key','View'],2),
+   q('Which is NOT a DML command?',['INSERT','UPDATE','CREATE','DELETE'],2),
+   q('A JOIN combines:',['Rows from tables using a related column','Only columns of one table','Two databases','Indexes'],0),
+   q('Normalization mainly reduces:',['Data redundancy','User accounts','Query results','Table names'],0)]}];
+ const a1={0:1,1:1,2:2,3:0,4:2};
+ const subs=[{id:'s1',uid:users[1].id,eid:'e1',ans:a1,date:now-3600e3*5},{id:'s2',uid:users[2].id,eid:'e1',ans:{0:1,1:0,2:2,3:1,4:1},date:now-3600e3*20}];
+ return{users,exams,subs};
+}
+
+/* ---------- views ---------- */
+const fld=(l,n,t='text',v='',x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+function authV(){const l=S.tab==='l';return `<div class="auth"><h1>Online Examination System</h1><p class="mu">Sign in to take or manage examinations.</p>
+<div class="card"><div class="tabs"><button class="btn ${l?'':'ghost'}" data-a="tab" data-id="l">Login</button><button class="btn ${l?'ghost':''}" data-a="tab" data-id="r">Register</button></div>
+${l?`<form id="lf">${fld('Email or student ID','email','text','','required autocomplete="username"')}${fld('Password','pw','password','','required data-pw autocomplete="current-password"')}
+<label>Role<select name="role"><option value="student">Student</option><option value="admin">Admin</option></select></label>
+<label class="ck"><input type="checkbox" data-a="sp"> Show password</label><button class="btn" type="submit">Login</button><button class="btn ghost" type="button" data-a="forgot">Forgot password?</button></form>
+<p class="dev"><b>Development accounts only.</b> Admin: admin@exam.dev / Admin@123. Students: asha@exam.dev, ravi@exam.dev, meera@exam.dev / Student@123.</p>`
+:`<form id="rf">${fld('Full name','name','text','','required')}${fld('Email','email','email','','required')}${fld('Student ID','sid','text','','required')}${fld('Course or department','dept','text','','required')}${fld('Password (8+ characters, letter and number)','pw','password','','required data-pw')}${fld('Confirm password','pw2','password','','required data-pw')}
+<label class="ck"><input type="checkbox" data-a="sp"> Show passwords</label><p class="small mu">Registration creates student accounts only. Administrator accounts are created by an existing administrator.</p><button class="btn" type="submit">Create account</button></form>`}</div></div>`}
+
+const card=e=>{const s=stat(e),sb=mySub(e);return `<article class="card"><h3>${esc(e.title)}</h3><p class="mu">${esc(e.subject)}</p><p>${e.dur} min, ${tot(e)} marks, ${e.qs.length} questions</p><p><span class="b ${s}">${s}</span> <span class="small mu">${s==='upcoming'?'Opens '+fd(e.start):'Closes '+fd(e.end)}</span></p>${s==='available'?`<button class="btn" data-a="inst" data-id="${e.id}">Start exam</button>`:''}${s==='completed'?`<button class="btn" data-a="res" data-id="${sb.id}">View results</button>`:''}</article>`};
+const sec=(t,l)=>`<h2>${t}</h2>${l.length?`<div class="grid">${l.map(card).join('')}</div>`:`<div class="empty">No ${t.toLowerCase()} right now.</div>`}`;
+
+function shomeV(){const ex=db.exams,by=s=>ex.filter(e=>stat(e)===s);
+ return `<h1>Welcome, ${esc(S.u.name)}</h1><p class="mu">Check the instructions on each exam before you start.</p>${sec('Available exams',by('available'))}${sec('Upcoming exams',by('upcoming'))}${sec('Completed exams',by('completed'))}`}
+function histV(){const m=db.subs.filter(s=>s.uid===S.u.id).sort((a,b)=>b.date-a.date);
+ return `<h1>Examination history</h1>${m.length?`<div class="card tw"><table><tr><th>Exam</th><th>Date</th><th>Status</th><th></th></tr>${m.map(s=>{const e=db.exams.find(x=>x.id===s.eid);if(!e)return'';const mk=right(e,s.ans)*e.mpq;return `<tr><td>${esc(e.title)}</td><td>${fd(s.date)}</td><td>${e.showRes?`${mk}/${tot(e)} <span class="b ${mk>=e.pass?'pass':'fail'}">${mk>=e.pass?'Pass':'Fail'}</span>`:'Awaiting release'}</td><td><button class="btn ghost" data-a="res" data-id="${s.id}">View results</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">You have not taken any exams yet.</div>'}`}
+function profV(){const u=S.u;return `<h1>Profile</h1><div class="grid"><form class="card" id="pf"><h3>Your details</h3>${fld('Full name','name','text',u.name,'required')}${fld('Email','email','email',u.email,'required')}${fld('Student ID','sid','text',u.sid,'disabled')}${fld('Course or department','dept','text',u.dept,'required')}<button class="btn" type="submit">Save changes</button></form>
+<form class="card" id="cp"><h3>Change password</h3>${fld('Current password','cur','password','','required data-pw')}${fld('New password','pw','password','','required data-pw')}<label class="ck"><input type="checkbox" data-a="sp"> Show passwords</label><br><button class="btn" type="submit">Update password</button></form></div>`}
+
+function resV(){const s=db.subs.find(x=>x.id===S.p),e=s&&db.exams.find(x=>x.id===s.eid),adm=S.u.role==='admin';
+ if(!s||!e||(!adm&&s.uid!==S.u.id))return'<div class="empty">Result not found.</div>';
+ const back=`<button class="btn ghost" data-v="${adm?'asubs':'shist'}">Back</button>`;
+ if(!adm&&!e.showRes)return `<h1>${esc(e.title)}</h1><div class="empty">Submitted. Your instructor has not released results for this exam yet.</div>${back}`;
+ const c=right(e,s.ans),n=e.qs.length,m=c*e.mpq,T=tot(e),pc=T?Math.round(m/T*1000)/10:0,ok=m>=e.pass,open=adm||Date.now()>e.end;
+ let d='';if(S.detail&&open)d=`<div class="card tw"><table><tr><th>#</th><th>Question</th><th>Your answer</th><th>Correct answer</th></tr>${e.qs.map((q,i)=>{const a=s.ans[i];return `<tr><td>${i+1}</td><td style="white-space:normal">${esc(q.q)}</td><td>${a==null?'Not answered':esc(q.o[a])} ${a===q.a?'✔':'✘'}</td><td>${esc(q.o[q.a])}</td></tr>`}).join('')}</table></div>`;
+ return `<h1>Results</h1><div class="card"><h3>${esc(e.title)}</h3><p>${esc(usr(s.uid).name)}, taken on ${fd(s.date)}</p><p class="stat">${m} / ${T} <span class="b ${ok?'pass':'fail'}">${ok?'Pass':'Fail'}</span></p><p>Percentage: <b>${pc}%</b>. Passing marks: ${e.pass}. Correct: ${c}. Incorrect or unanswered: ${n-c}.</p>
+ ${open?`<button class="btn" data-a="det">${S.detail?'Hide':'View'} detailed results</button>`:'<p class="small mu">Detailed answers unlock after the exam closes on '+fd(e.end)+'.</p>'}${back}</div>${d}`}
+
+function exV(){const x=S.ex,e=x.e,q=e.qs[x.cur],an=Object.keys(x.ans).length;
+ return `<div class="exh"><div><b>${esc(e.title)}</b><br><span class="small">Question ${x.cur+1} of ${e.qs.length}</span></div><div class="tm" id="tm" role="timer">--:--</div></div>
+<div class="exb"><section class="card"><h3>${x.cur+1}. ${esc(q.q)}</h3>${q.o.map((o,i)=>`<label class="op ${x.ans[x.cur]===i?'sel':''}"><input type="radio" name="o" ${x.ans[x.cur]===i?'checked':''} data-a="pick" data-id="${i}"> ${esc(o)}</label>`).join('')}
+<div><button class="btn ghost" data-a="prev" ${x.cur?'':'disabled'}>Previous</button><button class="btn ghost" data-a="next" ${x.cur<e.qs.length-1?'':'disabled'}>Next</button><button class="btn ghost" data-a="rev">${x.rev[x.cur]?'Remove review mark':'Mark for review'}</button><button class="btn ghost" data-a="clr">Clear answer</button></div></section>
+<aside class="card"><h4>Questions</h4><div class="pal">${e.qs.map((_,i)=>`<button class="pb ${i===x.cur?'cur':''} ${x.ans[i]!=null?'ans':''} ${x.rev[i]?'rv':''}" data-a="jump" data-id="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+<p class="small mu">Green: answered. Amber: marked for review. White: not answered.</p><p>${an} of ${e.qs.length} answered</p><button class="btn" data-a="sub">Submit examination</button></aside></div>`}
+
+/* admin */
+const q_=n=>(S.f[n]||'').toLowerCase();
+const sb_=(ph,n)=>`<input type="search" placeholder="${ph}" aria-label="${ph}" data-f="${n}" value="${esc(S.f[n]||'')}">`;
+function ahomeV(){const r=[...db.subs].sort((a,b)=>b.date-a.date).slice(0,5);
+ return `<h1>Admin dashboard</h1><div class="grid"><div class="card"><div class="stat">${db.users.filter(u=>u.role==='student').length}</div>Registered students</div><div class="card"><div class="stat">${db.exams.length}</div>Examinations</div><div class="card"><div class="stat">${db.subs.length}</div>Submissions</div></div><h2>Recent submissions</h2>${subTbl(r)}`}
+function subTbl(l){return l.length?`<div class="card tw"><table><tr><th>Student</th><th>Exam</th><th>Score</th><th>Date</th><th></th></tr>${l.map(s=>{const e=db.exams.find(x=>x.id===s.eid);if(!e)return'';const m=right(e,s.ans)*e.mpq;return `<tr><td>${esc(usr(s.uid).name)}</td><td>${esc(e.title)}</td><td>${m}/${tot(e)} <span class="b ${m>=e.pass?'pass':'fail'}">${m>=e.pass?'Pass':'Fail'}</span></td><td>${fd(s.date)}</td><td><button class="btn ghost" data-a="res" data-id="${s.id}">Details</button></td></tr>`}).join('')}</table></div>`:'<div class="empty">No submissions found.</div>'}
+function aexV(){const st=S.f.st||'',l=db.exams.filter(e=>(e.title+e.subject).toLowerCase().includes(q_('q'))&&(!st||(st==='open'?e.start<=Date.now()&&Date.now()<=e.end:st==='soon'?e.start>Date.now():e.end<Date.now())));
+ return `<h1>Examinations</h1><div class="bar">${sb_('Search by title or subject','q')}<select data-f="st" aria-label="Filter by status"><option value="">All statuses</option><option value="open" ${st==='open'?'selected':''}>Open now</option><option value="soon" ${st==='soon'?'selected':''}>Upcoming</option><option value="end" ${st==='end'?'selected':''}>Closed</option></select><button class="btn" data-a="newex">New exam</button></div>
+ ${l.length?`<div class="card tw"><table><tr><th>Title</th><th>Subject</th><th>Questions</th><th>Duration</th><th>Window</th><th></th></tr>${l.map(e=>`<tr><td>${esc(e.title)}</td><td>${esc(e.subject)}</td><td>${e.qs.length}</td><td>${e.dur} min</td><td>${fd(e.start)} to ${fd(e.end)}</td><td><button class="btn ghost" data-a="edex" data-id="${e.id}">Edit</button><button class="btn ghost" data-a="qs" data-id="${e.id}">Questions</button><button class="btn bad" data-a="delex" data-id="${e.id}">Delete</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No exams match. Create one with New exam.</div>'}`}
+function efV(){const n=S.p==='new',e=n?{title:'',subject:'',instr:'',dur:30,mpq:1,pass:0,start:Date.now(),end:Date.now()+7*D,showRes:true}:db.exams.find(x=>x.id===S.p);
+ return `<h1>${n?'Create':'Edit'} exam</h1><form class="card" id="ef">${fld('Exam title','title','text',e.title,'required')}${fld('Subject','subject','text',e.subject,'required')}<label>Instructions<textarea name="instr" rows="3" required>${esc(e.instr)}</textarea></label>
+ <div class="grid">${fld('Duration (minutes)','dur','number',e.dur,'required min="1"')}${fld('Marks per question','mpq','number',e.mpq,'required min="1"')}${fld('Passing marks','pass','number',e.pass,'required min="0"')}${fld('Available from','start','datetime-local',lti(e.start),'required')}${fld('Available until','end','datetime-local',lti(e.end),'required')}</div>
+ <label class="ck"><input type="checkbox" name="showRes" ${e.showRes?'checked':''}> Show score to students right after submission</label><button class="btn" type="submit">Save exam</button><button class="btn ghost" type="button" data-v="aexams">Cancel</button></form>`}
+function aqV(){const e=db.exams.find(x=>x.id===S.p),i=S.qi,q=i!=null?e.qs[i]:{q:'',o:['','','',''],a:0};
+ return `<h1>Questions: ${esc(e.title)}</h1>${e.qs.length?`<div class="card tw"><table>${e.qs.map((x,k)=>`<tr><td>${k+1}</td><td style="white-space:normal">${esc(x.q)}</td><td><button class="btn ghost" data-a="edq" data-id="${k}">Edit</button><button class="btn bad" data-a="delq" data-id="${k}">Delete</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No questions yet. Add the first one below.</div>'}
+ <form class="card" id="qf"><h3>${i!=null?'Edit question '+(i+1):'Add a question'}</h3>${fld('Question','q','text',q.q,'required')}${q.o.map((o,k)=>fld('Option '+'ABCD'[k],'o'+k,'text',o,'required')).join('')}<label>Correct option<select name="a">${'ABCD'.split('').map((c,k)=>`<option value="${k}" ${q.a===k?'selected':''}>${c}</option>`).join('')}</select></label><button class="btn" type="submit">${i!=null?'Save question':'Add question'}</button>${i!=null?'<button class="btn ghost" type="button" data-a="edq" data-id="">Cancel edit</button>':''}<button class="btn ghost" type="button" data-v="aexams">Back to exams</button></form>`}
+function astV(){const l=db.users.filter(u=>u.role==='student'&&(u.name+u.email+u.sid+u.dept).toLowerCase().includes(q_('q')));
+ return `<h1>Students</h1><div class="bar">${sb_('Search name, email, ID or department','q')}</div>${l.length?`<div class="card tw"><table><tr><th>Name</th><th>Email</th><th>ID</th><th>Department</th><th>Exams taken</th><th></th></tr>${l.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.sid)}</td><td>${esc(u.dept)}</td><td>${db.subs.filter(s=>s.uid===u.id).length}</td><td><button class="btn ghost" data-a="rs" data-id="${u.id}">Reset password</button><button class="btn bad" data-a="delu" data-id="${u.id}">Delete</button></td></tr>`).join('')}</table></div>`:'<div class="empty">No students found.</div>'}`}
+function asubV(){const ev=S.f.e||'',rs=S.f.r||'';const l=db.subs.filter(s=>{const e=db.exams.find(x=>x.id===s.eid);if(!e)return false;const m=right(e,s.ans)*e.mpq;return(usr(s.uid).name+e.title).toLowerCase().includes(q_('q'))&&(!ev||s.eid===ev)&&(!rs||(rs==='p')===(m>=e.pass))});
+ return `<h1>Student submissions</h1><div class="bar">${sb_('Search student or exam','q')}<select data-f="e" aria-label="Filter by exam"><option value="">All exams</option>${db.exams.map(e=>`<option value="${e.id}" ${ev===e.id?'selected':''}>${esc(e.title)}</option>`).join('')}</select><select data-f="r" aria-label="Filter by result"><option value="">Pass and fail</option><option value="p" ${rs==='p'?'selected':''}>Pass</option><option value="f" ${rs==='f'?'selected':''}>Fail</option></select></div>${subTbl(l)}`}
+
+const NAVS={student:[['shome','🏠 Dashboard'],['shist','📄 History'],['sprof','👤 Profile']],admin:[['ahome','🏠 Dashboard'],['aexams','📝 Exams'],['astud','🎓 Students'],['asubs','📊 Submissions']]};
+const VIEWS={shome:shomeV,shist:histV,sprof:profV,res:resV,ahome:ahomeV,aexams:aexV,aform:efV,aq:aqV,astud:astV,asubs:asubV};
+const modal=()=>!S.modal?'':`<div class="ov"><div class="md" role="dialog" aria-modal="true"><div>${S.modal.msg?'<p>'+esc(S.modal.msg)+'</p>':S.modal.h}</div><div style="margin-top:12px"><button class="btn ghost" data-a="mx">${S.modal.fn?'Cancel':'Close'}</button>${S.modal.fn?`<button class="btn" data-a="mo">${esc(S.modal.label||'Confirm')}</button>`:''}</div></div></div>`;
+function render(){
+ let h;
+ if(!S.u)h=authV();
+ else if(S.v==='exam')h=exV();
+ else{const nav=NAVS[S.u.role],cur=S.v==='res'?nav[S.u.role==='admin'?3:1][0]:S.v==='aform'||S.v==='aq'?'aexams':S.v;
+  h=`<div class="lay"><aside id="sb"><h2>📝 ExamPortal</h2>${nav.map(([k,l])=>`<a href="#" data-v="${k}" class="${cur===k?'on':''}">${l}</a>`).join('')}<a href="#" id="lo">🚪 Logout</a></aside><main><button class="mb" id="mt" aria-label="Open menu">☰</button>${(VIEWS[S.v]||shomeV)()}</main></div>`}
+ app.innerHTML=h+modal();
+ if(S.v==='exam'&&S.ex)tick();
+}
+
+/* ---------- exam logic ---------- */
+function tick(){const x=S.ex;if(!x)return;const r=Math.max(0,Math.round((x.endAt-Date.now())/1000)),el=document.getElementById('tm');
+ if(el){el.textContent=String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0');el.classList.toggle('low',r<60)}
+ if(r<=0)finish(true)}
+function finish(auto){const x=S.ex;if(!x)return;S.ex=null;clearInterval(S.tm);
+ if(db.subs.some(s=>s.uid===S.u.id&&s.eid===x.e.id)){go('shome');return toast('You have already submitted this exam.',1)}
+ const s={id:uid(),uid:S.u.id,eid:x.e.id,ans:x.ans,date:Date.now()};db.subs.push(s);save();go('res',s.id);
+ toast(auto?"Time is up. Your exam was submitted.":'Exam submitted.')}
+A.inst=id=>{const e=db.exams.find(x=>x.id===id);if(!e.qs.length)return toast('This exam has no questions yet.',1);
+ info(`<h3>${esc(e.title)}</h3><p>${esc(e.instr)}</p><p class="small mu">${e.dur} minutes, ${e.qs.length} questions, ${tot(e)} marks. Passing marks: ${e.pass}.</p>`,'Start exam',()=>{
+  if(stat(e)!=='available')return toast('This exam is not available.',1);
+  S.ex={e,ans:{},rev:{},cur:0,endAt:Date.now()+e.dur*6e4};go('exam');clearInterval(S.tm);S.tm=setInterval(tick,1000)})};
+A.pick=i=>{S.ex.ans[S.ex.cur]=+i;render()};A.clr=()=>{delete S.ex.ans[S.ex.cur];render()};
+A.rev=()=>{S.ex.rev[S.ex.cur]=!S.ex.rev[S.ex.cur];render()};
+A.prev=()=>{S.ex.cur--;render()};A.next=()=>{S.ex.cur++;render()};A.jump=i=>{S.ex.cur=+i;render()};
+A.sub=()=>{const x=S.ex,n=x.e.qs.length,a=Object.keys(x.ans).length;ask(`You answered ${a} of ${n} questions${a<n?` (${n-a} unanswered)`:''}. Submit now? You cannot change answers afterwards.`,()=>finish(false),'Submit')};
+
+/* ---------- actions ---------- */
+A.tab=id=>{S.tab=id;render()};
+A.sp=(id,t)=>t.closest('form').querySelectorAll('[data-pw]').forEach(i=>i.type=t.checked?'text':'password');
+A.forgot=()=>info('<p>Password reset is handled by an administrator in this prototype. Ask your admin to open Students and choose Reset password. Your password becomes <b>Student@123</b>, and you can change it from your profile.</p>');
+A.mx=()=>{S.modal=null;render()};A.mo=()=>{const f=S.modal.fn;S.modal=null;render();f&&f()};
+A.res=id=>go('res',id);A.det=()=>{S.detail=!S.detail;render()};
+A.newex=()=>go('aform','new');A.edex=id=>go('aform',id);A.qs=id=>go('aq',id);
+A.delex=id=>ask('Delete this exam and all its submissions? This cannot be undone.',()=>{db.exams=db.exams.filter(e=>e.id!==id);db.subs=db.subs.filter(s=>s.eid!==id);save();render();toast('Exam deleted.')},'Delete');
+A.edq=i=>{S.qi=i===''||i==null?null:+i;render()};
+A.delq=i=>ask('Delete this question?',()=>{db.exams.find(e=>e.id===S.p).qs.splice(+i,1);S.qi=null;save();render();toast('Question deleted.')},'Delete');
+A.delu=id=>ask('Delete this student and their submissions?',()=>{db.users=db.users.filter(u=>u.id!==id);db.subs=db.subs.filter(s=>s.uid!==id);save();render();toast('Student deleted.')},'Delete');
+A.rs=id=>ask('Reset this student\'s password to Student@123?',async()=>{const u=usr(id);u.salt=uid();u.hash=await H('Student@123',u.salt);save();toast('Password reset.')},'Reset');
+
+/* ---------- forms ---------- */
+F.lf=async d=>{const v=d.email.trim().toLowerCase(),u=db.users.find(x=>x.email.toLowerCase()===v||x.sid.toLowerCase()===v);
+ if(!u||await H(d.pw,u.salt)!==u.hash)return toast('Incorrect email, student ID or password.',1);
+ if(u.role!==d.role)return toast(`This account is not registered as ${d.role}.`,1);
+ S.u=u;go(u.role==='admin'?'ahome':'shome');toast('Welcome, '+u.name+'.')};
+F.rf=async d=>{const em=d.email.trim().toLowerCase(),sid=d.sid.trim().toLowerCase();
+ if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter a valid email address.',1);
+ if(!pwok(d.pw))return toast('Password needs 8 or more characters with a letter and a number.',1);
+ if(d.pw!==d.pw2)return toast('Passwords do not match.',1);
+ if(db.users.some(x=>x.email.toLowerCase()===em||x.sid.toLowerCase()===sid))return toast('That email or student ID is already registered.',1);
+ const salt=uid();db.users.push({id:uid(),name:d.name.trim(),email:em,sid:d.sid.trim(),dept:d.dept.trim(),role:'student',salt,hash:await H(d.pw,salt)});save();S.tab='l';render();toast('Account created. Please log in.')};
+F.pf=d=>{const em=d.email.trim().toLowerCase();if(db.users.some(x=>x.id!==S.u.id&&x.email.toLowerCase()===em))return toast('That email is already in use.',1);
+ Object.assign(S.u,{name:d.name.trim(),email:em,dept:d.dept.trim()});save();render();toast('Profile saved.')};
+F.cp=async d=>{if(await H(d.cur,S.u.salt)!==S.u.hash)return toast('Current password is incorrect.',1);if(!pwok(d.pw))return toast('New password needs 8 or more characters with a letter and a number.',1);
+ S.u.salt=uid();S.u.hash=await H(d.pw,S.u.salt);save();render();toast('Password updated.')};
+F.ef=d=>{const s=new Date(d.start).getTime(),e=new Date(d.end).getTime();if(!(e>s))return toast('The end time must be after the start time.',1);
+ const o={title:d.title.trim(),subject:d.subject.trim(),instr:d.instr.trim(),dur:+d.dur,mpq:+d.mpq,pass:+d.pass,start:s,end:e,showRes:!!d.showRes};
+ if(S.p==='new'){db.exams.push({id:uid(),qs:[],...o});save();go('aexams');toast('Exam created. Add questions next.')}
+ else{Object.assign(db.exams.find(x=>x.id===S.p),o);save();go('aexams');toast('Exam updated.')}};
+F.qf=d=>{const e=db.exams.find(x=>x.id===S.p),q={q:d.q.trim(),o:[d.o0,d.o1,d.o2,d.o3].map(x=>x.trim()),a:+d.a};
+ if(new Set(q.o).size<4)return toast('The four options must be different.',1);
+ if(S.qi!=null)e.qs[S.qi]=q;else e.qs.push(q);const ed=S.qi!=null;S.qi=null;save();render();toast(ed?'Question saved.':'Question added.')};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],#mt,#lo');if(!t)return;
+ if(t.dataset.v){e.preventDefault();return go(t.dataset.v,t.dataset.p)}
+ if(t.id==='mt')return document.getElementById('sb').classList.toggle('open');
+ if(t.id==='lo'){e.preventDefault();S.u=null;return go('login')}
+ A[t.dataset.a]?.(t.dataset.id,t)});
+document.addEventListener('submit',e=>{e.preventDefault();F[e.target.id]?.(Object.fromEntries(new FormData(e.target)))});
+document.addEventListener('input',e=>{const n=e.target.dataset.f;if(!n)return;S.f[n]=e.target.value;render();
+ const el=document.querySelector(`[data-f="${n}"]`);el.focus();el.setSelectionRange?.(el.value.length,el.value.length)});
+window.addEventListener('beforeunload',e=>{if(S.ex){e.preventDefault()}});
+
+(async()=>{
+ try{const r=localStorage.getItem(K);if(r)db=JSON.parse(r)}catch(e){}
+ if(!db||!db.users){db=await seed();save()}
+ render();
+})();
+</script></body></html>
